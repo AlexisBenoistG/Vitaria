@@ -1,2 +1,16 @@
 # Local Flutter SDK installed for this environment — not part of the project.
 /tools/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+
+# Local Claude Code settings (machine-specific, not shared with the team)
+.claude/settings.local.json
+
+# Real env files for deploy/ — only the .env.example templates are committed,
+# per-environment secrets live on each server, never in the repo.
+deploy/.env
+deploy/*.env
+!deploy/.env.example

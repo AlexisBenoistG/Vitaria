@@ -1,0 +1,22 @@
+# Normalise les fins de ligne pour éviter les diffs fantômes CRLF/LF
+# (le repo a été créé sous Windows sans config core.autocrlf/eol)
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Fichiers binaires : ne jamais toucher aux fins de ligne
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+*.keystore binary
+*.p12 binary
+*.pdf binary
