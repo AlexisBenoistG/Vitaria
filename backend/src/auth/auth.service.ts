@@ -3,9 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { randomBytes, createHash } from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 import { PrismaService } from '../prisma/prisma.service';
 import { SignupDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
+import { GoogleAuthDto } from './dto/google-auth.dto';
 
 const REFRESH_TOKEN_BYTES = 48;
 
@@ -16,6 +18,8 @@ export interface AuthTokens {
 
 @Injectable()
 export class AuthService {
+  private readonly googleClient = new OAuth2Client();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -43,9 +47,50 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) throw new UnauthorizedException('Identifiants invalides.');
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Ce compte utilise la connexion Google.');
+    }
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw new UnauthorizedException('Identifiants invalides.');
+
+    const tokens = await this.issueTokens(user.id, user.email, user.isAdmin);
+    return { user: this.toPublicUser(user), ...tokens };
+  }
+
+  async loginWithGoogle(dto: GoogleAuthDto) {
+    let ticket;
+    try {
+      ticket = await this.googleClient.verifyIdToken({
+        idToken: dto.idToken,
+        audience: this.config.getOrThrow<string>('GOOGLE_WEB_CLIENT_ID'),
+      });
+    } catch {
+      throw new UnauthorizedException('Jeton Google invalide.');
+    }
+    const payload = ticket.getPayload();
+    if (!payload?.email || payload.email_verified === false) {
+      throw new UnauthorizedException('Impossible de vérifier ce compte Google.');
+    }
+
+    let user = await this.prisma.user.findUnique({ where: { email: payload.email } });
+    if (user) {
+      if (!user.googleId) {
+        user = await this.prisma.user.update({
+          where: { id: user.id },
+          data: { googleId: payload.sub },
+        });
+      }
+    } else {
+      user = await this.prisma.user.create({
+        data: {
+          email: payload.email,
+          name: payload.name ?? payload.email.split('@')[0],
+          googleId: payload.sub,
+          preferences: { create: {} },
+        },
+      });
+    }
 
     const tokens = await this.issueTokens(user.id, user.email, user.isAdmin);
     return { user: this.toPublicUser(user), ...tokens };

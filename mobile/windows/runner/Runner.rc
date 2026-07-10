@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.sortirapp" "\0"
-            VALUE "FileDescription", "sortir" "\0"
+            VALUE "CompanyName", "com.vytariaapp" "\0"
+            VALUE "FileDescription", "vytaria" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "sortir" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.sortirapp. All rights reserved." "\0"
-            VALUE "OriginalFilename", "sortir.exe" "\0"
-            VALUE "ProductName", "sortir" "\0"
+            VALUE "InternalName", "vytaria" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.vytariaapp. All rights reserved." "\0"
+            VALUE "OriginalFilename", "vytaria.exe" "\0"
+            VALUE "ProductName", "vytaria" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

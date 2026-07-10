@@ -6,12 +6,12 @@ class UserService {
   final ApiClient _client;
   UserService(this._client);
 
-  Future<SortirUser> getMe() async {
+  Future<VytariaUser> getMe() async {
     final response = await _client.dio.get('/me');
-    return SortirUser.fromJson(response.data as Map<String, dynamic>);
+    return VytariaUser.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<SortirUser> updatePreferences({
+  Future<VytariaUser> updatePreferences({
     List<String>? interests,
     String? city,
     int? radiusKm,
@@ -28,17 +28,17 @@ class UserService {
     if (onboardingCompleted != null) data['onboardingCompleted'] = onboardingCompleted;
 
     final response = await _client.dio.patch('/me/preferences', data: data);
-    return SortirUser.fromJson(response.data as Map<String, dynamic>);
+    return VytariaUser.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<SortirUser> updateNotifications({bool? notifPush, bool? notifReminders, bool? notifEmails}) async {
+  Future<VytariaUser> updateNotifications({bool? notifPush, bool? notifReminders, bool? notifEmails}) async {
     final data = <String, dynamic>{};
     if (notifPush != null) data['notifPush'] = notifPush;
     if (notifReminders != null) data['notifReminders'] = notifReminders;
     if (notifEmails != null) data['notifEmails'] = notifEmails;
 
     final response = await _client.dio.patch('/me/notifications', data: data);
-    return SortirUser.fromJson(response.data as Map<String, dynamic>);
+    return VytariaUser.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<List<Activity>> getSaved() async {

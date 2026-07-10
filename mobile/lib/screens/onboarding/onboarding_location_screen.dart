@@ -6,6 +6,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/onboarding_chrome.dart';
 import '../../widgets/pill_button.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/responsive_form.dart';
 import 'onboarding_budget_screen.dart';
 
 class OnboardingLocationScreen extends StatefulWidget {
@@ -30,7 +31,8 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                child: Column(
+                child: ResponsiveFormWidth(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     BackCircleButton(onTap: () => Navigator.of(context).pop()),
@@ -83,20 +85,21 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                       ],
                     ),
                   ],
+                  ),
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 34),
-              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.inkBorderFaint))),
-              child: PrimaryButton(
-                label: 'Continuer',
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => OnboardingBudgetScreen(
-                      interests: widget.interests,
-                      city: _city.text.trim().isEmpty ? 'Lyon' : _city.text.trim(),
-                      radiusKm: _radius,
+            OnboardingBottomBar(
+              child: ResponsiveFormWidth(
+                child: PrimaryButton(
+                  label: 'Continuer',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => OnboardingBudgetScreen(
+                        interests: widget.interests,
+                        city: _city.text.trim().isEmpty ? 'Lyon' : _city.text.trim(),
+                        radiusKm: _radius,
+                      ),
                     ),
                   ),
                 ),

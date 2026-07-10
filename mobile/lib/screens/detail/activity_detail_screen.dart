@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 import '../../models/activity.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/category_style.dart';
+import '../../widgets/notifications/app_notification.dart';
 import '../../widgets/placeholder_pattern.dart';
 
 class ActivityDetailScreen extends StatefulWidget {
@@ -80,7 +82,7 @@ class _DetailBody extends StatelessWidget {
                         top: 16,
                         left: 20,
                         child: Material(
-                          color: Colors.white.withOpacity(0.92),
+                          color: Colors.white.withValues(alpha: 0.92),
                           shape: const CircleBorder(),
                           child: InkWell(
                             customBorder: const CircleBorder(),
@@ -158,7 +160,7 @@ class _DetailBody extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     side: const BorderSide(color: AppColors.inkBorderSoft),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                   ),
                   child: Text('Itinéraire', style: AppText.manrope(size: 14.5, weight: FontWeight.w700, color: AppColors.ink)),
                 ),
@@ -167,11 +169,15 @@ class _DetailBody extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: FilledButton(
-                  onPressed: () => context.read<AppState>().toggleSaved(activity.id),
+                  onPressed: () => guardAction(
+                    context,
+                    () => context.read<AppState>().toggleSaved(activity.id),
+                    errorTitle: saved ? 'Retrait impossible' : 'Ajout impossible',
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: saved ? AppColors.ink : AppColors.accent,
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                   ),
                   child: Text(
                     saved ? 'Ajouté à mes envies ✓' : 'Ajouter à mes envies',
@@ -200,7 +206,7 @@ class _StatCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: AppColors.inkBorderFaint),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.mdAll,
         ),
         child: Column(
           children: [

@@ -24,14 +24,14 @@ class LegalScreen extends StatelessWidget {
     LegalDoc.privacy: [
       "Nous collectons ta localisation (ville, rayon de recherche), tes centres d'intérêt et ton budget afin de te proposer des recommandations pertinentes. Ces données sont utilisées uniquement pour le fonctionnement du service.",
       'Tu peux consulter, modifier ou supprimer tes données personnelles à tout moment depuis ton profil et les paramètres de compte. La suppression de compte entraîne l\'effacement de tes envies, préférences et historique.',
-      'Conformément au RGPD, tu disposes d\'un droit d\'accès, de rectification, d\'effacement et de portabilité de tes données. Pour l\'exercer, contacte-nous à privacy@sortir-app.example.',
+      'Conformément au RGPD, tu disposes d\'un droit d\'accès, de rectification, d\'effacement et de portabilité de tes données. Pour l\'exercer, contacte-nous à privacy@vytaria-app.example.',
       'Aucune donnée n\'est vendue à des tiers. Certaines informations peuvent être partagées avec nos partenaires techniques (hébergement, cartographie) dans le seul but de faire fonctionner le service.',
     ],
     LegalDoc.mentions: [
-      'Éditeur — Sortir SAS, société par actions simplifiée au capital de 10 000€, immatriculée au RCS de Lyon.',
-      'Directeur de la publication — Le représentant légal de Sortir SAS.',
+      'Éditeur — Vytaria SAS, société par actions simplifiée au capital de 10 000€, immatriculée au RCS de Lyon.',
+      'Directeur de la publication — Le représentant légal de Vytaria SAS.',
       'Hébergement — Hébergeur à préciser, adresse à préciser.',
-      'Contact — contact@sortir-app.example',
+      'Contact — contact@vytaria-app.example',
     ],
   };
 

@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 import '../../models/activity.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/category_style.dart';
+import '../../widgets/notifications/app_notification.dart';
 import '../detail/activity_detail_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -146,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: () {
                         final interests = {...user.preferences.interests};
                         interests.contains(cat.id) ? interests.remove(cat.id) : interests.add(cat.id);
-                        state.updatePreferences(interests: interests.toList());
+                        guardAction(context, () => state.updatePreferences(interests: interests.toList()));
                       },
                     ),
                 ],
@@ -161,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: b.label,
                       selected: user.preferences.budget == b.id,
                       selectedColor: AppColors.accent,
-                      onTap: () => state.updatePreferences(budget: b.id),
+                      onTap: () => guardAction(context, () => state.updatePreferences(budget: b.id)),
                     ),
                 ],
               ),
@@ -231,7 +233,7 @@ class _StatBox extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: AppColors.inkBorderFaint), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: AppColors.inkBorderFaint), borderRadius: AppRadius.mdAll),
         child: Column(
           children: [
             Text(value, style: AppText.manrope(size: 18, weight: FontWeight.w800)),
@@ -253,7 +255,7 @@ class _SavedCard extends StatelessWidget {
     final cat = categoryStyleFor(activity.category);
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.mdAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ActivityDetailScreen(activityId: activity.id))),
@@ -295,14 +297,14 @@ class _PrefChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? selectedColor : Colors.white,
-      borderRadius: BorderRadius.circular(100),
+      borderRadius: AppRadius.pillAll,
       child: InkWell(
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: AppRadius.pillAll,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(100),
+            borderRadius: AppRadius.pillAll,
             border: selected ? null : Border.all(color: AppColors.inkBorderSoft),
           ),
           child: Text(label, style: AppText.manrope(size: 12.5, weight: FontWeight.w700, color: selected ? Colors.white : AppColors.ink)),

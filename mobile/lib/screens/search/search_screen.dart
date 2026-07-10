@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:provider/provider.dart';
 import '../../models/activity.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/category_style.dart';
+import '../../theme/city_coordinates.dart';
 import '../../theme/date_labels.dart';
 import '../../theme/map_pins.dart';
 import '../../widgets/activity_cards.dart';
@@ -77,11 +80,11 @@ class _SearchScreenState extends State<SearchScreen> {
                         fillColor: Colors.white,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: AppRadius.mdAll,
                           borderSide: const BorderSide(color: AppColors.inkBorderSoft),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: AppRadius.mdAll,
                           borderSide: const BorderSide(color: AppColors.inkBorderSoft),
                         ),
                       ),
@@ -90,9 +93,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   const SizedBox(width: 8),
                   Material(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: AppRadius.mdAll,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: AppRadius.mdAll,
                       onTap: () async {
                         final result = await showFilterSheet(context, _filters);
                         if (result != null) setState(() => _filters = result);
@@ -101,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: AppRadius.mdAll,
                           border: Border.all(color: AppColors.inkBorderSoft),
                         ),
                         child: const Icon(Icons.tune, size: 18, color: AppColors.ink),
@@ -133,7 +136,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(100)),
+                      decoration: BoxDecoration(color: AppColors.ink, borderRadius: AppRadius.pillAll),
                       child: Text(
                         dateFilterLabel(_filters.dateOffset!),
                         style: AppText.manrope(size: 12, weight: FontWeight.w700, color: Colors.white),
@@ -160,7 +163,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   border: Border.all(color: AppColors.inkBorderFaint),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.smAll,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -186,6 +189,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       selectedId: _selectedMapId,
                       onSelectPin: (id) => setState(() => _selectedMapId = id),
                       onOpenDetail: _openDetail,
+                      city: context.watch<AppState>().user?.preferences.city ?? 'Lyon',
                     );
                   }
                   return SingleChildScrollView(
@@ -213,8 +217,15 @@ class _MapView extends StatelessWidget {
   final String? selectedId;
   final ValueChanged<String> onSelectPin;
   final void Function(Activity) onOpenDetail;
+  final String city;
 
-  const _MapView({required this.items, required this.selectedId, required this.onSelectPin, required this.onOpenDetail});
+  const _MapView({
+    required this.items,
+    required this.selectedId,
+    required this.onSelectPin,
+    required this.onOpenDetail,
+    required this.city,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -228,43 +239,52 @@ class _MapView extends StatelessWidget {
       }
     }
 
+    final center = cityCenterFor(city);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
       child: Column(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
+            borderRadius: AppRadius.cardAll,
+            child: SizedBox(
               height: 340,
               width: double.infinity,
-              color: const Color(0xFFE4E9DD),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Stack(
-                    children: [
-                      CustomPaint(painter: _GridPainter(), size: Size.infinite),
-                      Align(
-                        alignment: Alignment.center,
+              child: FlutterMap(
+                options: MapOptions(initialCenter: center, initialZoom: 13),
+                children: [
+                  TileLayer(
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.vytaria.app',
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: center,
+                        width: 20,
+                        height: 20,
                         child: Container(
-                          width: 14,
-                          height: 14,
                           decoration: BoxDecoration(
                             color: AppColors.ink,
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: [BoxShadow(color: AppColors.inkAlpha(0.14), blurRadius: 0, spreadRadius: 7)],
+                            boxShadow: [BoxShadow(color: AppColors.inkAlpha(0.14), blurRadius: 0, spreadRadius: 6)],
                           ),
                         ),
                       ),
                       for (final a in items)
-                        _MapPin(
-                          activity: a,
-                          areaSize: constraints.biggest,
-                          onTap: () => onSelectPin(a.id),
+                        Marker(
+                          point: activityLatLngFor(a.id, a.distanceKm, center),
+                          width: 30,
+                          height: 30,
+                          child: _MapPin(activity: a, onTap: () => onSelectPin(a.id)),
                         ),
                     ],
-                  );
-                },
+                  ),
+                  const RichAttributionWidget(
+                    attributions: [TextSourceAttribution('OpenStreetMap contributors')],
+                  ),
+                ],
               ),
             ),
           ),
@@ -272,7 +292,7 @@ class _MapView extends StatelessWidget {
           if (selected != null)
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.inkBorderFaint)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: AppRadius.lgAll, border: Border.all(color: AppColors.inkBorderFaint)),
               child: Row(
                 children: [
                   Container(
@@ -280,7 +300,7 @@ class _MapView extends StatelessWidget {
                     height: 52,
                     decoration: BoxDecoration(
                       color: Color.lerp(Colors.white, categoryStyleFor(selected.category).color, 0.2),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.smAll,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -302,7 +322,7 @@ class _MapView extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.accent,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
                     ),
                     child: Text('Voir', style: AppText.manrope(size: 12.5, weight: FontWeight.w700, color: Colors.white)),
                   ),
@@ -326,49 +346,22 @@ class _MapView extends StatelessWidget {
 
 class _MapPin extends StatelessWidget {
   final Activity activity;
-  final Size areaSize;
   final VoidCallback onTap;
-  const _MapPin({required this.activity, required this.areaSize, required this.onTap});
+  const _MapPin({required this.activity, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final pos = pinPositionFor(activity.id, activity.distanceKm);
-    const pinSize = 24.0;
-    return Positioned(
-      left: areaSize.width * pos.leftPct / 100 - pinSize / 2,
-      top: areaSize.height * pos.topPct / 100 - pinSize / 2,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: pinSize,
-          height: pinSize,
-          decoration: BoxDecoration(
-            color: categoryStyleFor(activity.category).color,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
-          ),
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: categoryStyleFor(activity.category).color,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
         ),
       ),
     );
   }
-}
-
-class _GridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.inkAlpha(0.06)
-      ..strokeWidth = 1;
-    for (double y = 0; y < size.height; y += 36) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-    for (double x = 0; x < size.width; x += 36) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _GridPainter oldDelegate) => false;
 }

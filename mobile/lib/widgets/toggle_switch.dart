@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 
 /// Matches the prototype's 46×26 pill toggle with a sliding knob.
 class ToggleSwitch extends StatelessWidget {
@@ -11,7 +12,7 @@ class ToggleSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(100),
+      borderRadius: AppRadius.pillAll,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -20,7 +21,7 @@ class ToggleSwitch extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: value ? AppColors.ink : Colors.white,
-          borderRadius: BorderRadius.circular(100),
+          borderRadius: AppRadius.pillAll,
           border: value ? null : Border.all(color: AppColors.inkAlpha(0.15)),
         ),
         child: AnimatedAlign(

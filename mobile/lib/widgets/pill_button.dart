@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_theme.dart';
 
 /// The pill-shaped toggle button used throughout the prototype for chips,
@@ -26,14 +27,14 @@ class PillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? selectedColor : Colors.white,
-      borderRadius: BorderRadius.circular(100),
+      borderRadius: AppRadius.pillAll,
       child: InkWell(
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: AppRadius.pillAll,
         onTap: onTap,
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(100),
+            borderRadius: AppRadius.pillAll,
             border: selected ? null : Border.all(color: AppColors.inkBorderSoft),
           ),
           child: Text(

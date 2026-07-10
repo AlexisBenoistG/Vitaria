@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 
 class AppTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -29,15 +30,15 @@ class AppTextField extends StatelessWidget {
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.all(16),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.inkBorderSoft),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.inkBorderSoft),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.ink, width: 1.5),
         ),
       ),

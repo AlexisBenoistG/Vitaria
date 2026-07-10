@@ -1,11 +1,12 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../services/error_messages.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/responsive_form.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -37,10 +38,8 @@ class _SignupScreenState extends State<SignupScreen> {
             name: _name.text.trim(),
           );
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-    } on DioException catch (e) {
-      setState(() => _error = e.response?.data?['message']?.toString() ?? 'Inscription impossible.');
-    } catch (_) {
-      setState(() => _error = 'Inscription impossible.');
+    } catch (e) {
+      setState(() => _error = describeError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -53,13 +52,14 @@ class _SignupScreenState extends State<SignupScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
+          child: ResponsiveFormWidth(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Créer un compte', style: AppText.manrope(size: 26, weight: FontWeight.w800)),
               const SizedBox(height: 8),
               Text(
-                'Rejoins Sortir pour recevoir des idées de sorties personnalisées.',
+                'Rejoins Vytaria pour recevoir des idées de sorties personnalisées.',
                 style: TextStyle(fontSize: 14.5, height: 1.5, color: AppColors.inkAlpha(0.6)),
               ),
               const SizedBox(height: 28),
@@ -75,6 +75,7 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 20),
               PrimaryButton(label: 'Créer mon compte', onPressed: _submit, loading: _loading),
             ],
+            ),
           ),
         ),
       ),

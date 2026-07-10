@@ -1,25 +1,45 @@
-# CODING AGENTS: READ THIS FIRST
+# Vytaria
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+Application qui aide les utilisateurs à sortir de chez eux en découvrant des activités adaptées à leurs envies, leur localisation et leur budget (sport, culture, nature, loisirs, événements). Les activités viennent de structures vérifiées, de mairies, de professionnels ou de particuliers. Si une activité est payante, l'utilisateur est redirigé vers le site de l'organisateur pour la réservation/le paiement.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+Cibles : site web + application mobile Android + iOS.
 
-## What you should do — IMPORTANT
+> Pour le contexte projet complet (décisions produit/infra) destiné aux assistants IA (Claude Code, Cowork...), voir [`CLAUDE.md`](./CLAUDE.md).
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+## Stack
 
-**Read `project/Sortir.dc.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+- **Backend** (`backend/`) : NestJS + Prisma (adapter `@prisma/adapter-pg`) + PostgreSQL. Auth JWT (access + refresh), notifications push Firebase, emails via nodemailer. API préfixée en `/api`.
+- **Mobile & Web** (`mobile/`) : Flutter, une seule base de code pour Android, iOS et Web.
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+## Lancer en local
 
-## About the design files
+```bash
+cp backend/.env.example backend/.env   # puis remplir les secrets
+docker compose up --build              # backend + Postgres
+```
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+Backend disponible sur `http://localhost:3000/api`.
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+Pour le mobile :
 
-## Bundle contents
+```bash
+cd mobile
+flutter pub get
+flutter run            # Android/iOS
+flutter run -d chrome   # Web
+```
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `Application de sorties personnalisées` project files (HTML prototypes, assets, components)
+## CI/CD
+
+- `.github/workflows/ci.yml` — lint + tests (backend et mobile) sur chaque push/PR.
+- `.github/workflows/deploy.yml` — build de l'image Docker + déploiement, déclenché par branche (`develop` → dev, `staging` → préprod, `main` → prod).
+- `deploy/` — ce qu'il reste à configurer manuellement pour que le déploiement fonctionne (serveurs, secrets GitHub...).
+
+## Structure du repo
+
+```text
+backend/    API NestJS + Prisma
+mobile/     App Flutter (Android, iOS, Web)
+chats/      Historique des échanges de conception
+deploy/     Templates de déploiement serveur
+```

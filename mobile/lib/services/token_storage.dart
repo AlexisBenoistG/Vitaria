@@ -2,8 +2,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStorage {
   final _storage = const FlutterSecureStorage();
-  static const _accessKey = 'sortir_access_token';
-  static const _refreshKey = 'sortir_refresh_token';
+  static const _accessKey = 'vytaria_access_token';
+  static const _refreshKey = 'vytaria_refresh_token';
 
   Future<void> save({required String accessToken, required String refreshToken}) async {
     await _storage.write(key: _accessKey, value: accessToken);

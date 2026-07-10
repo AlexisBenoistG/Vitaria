@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/category_style.dart';
 import '../../theme/date_labels.dart';
@@ -42,7 +43,7 @@ Future<SearchFilters?> showFilterSheet(BuildContext context, SearchFilters initi
                     child: Container(
                       width: 36,
                       height: 4,
-                      decoration: BoxDecoration(color: AppColors.inkAlpha(0.2), borderRadius: BorderRadius.circular(2)),
+                      decoration: BoxDecoration(color: AppColors.inkAlpha(0.2), borderRadius: AppRadius.tinyAll),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -133,15 +134,15 @@ class _DateChip extends StatelessWidget {
     final dayAbbr = kDayAbbr[weekdayIndexForOffset(offset)];
     return Material(
       color: selected ? AppColors.ink : Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadius.smAll,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.smAll,
         onTap: onTap,
         child: Container(
           width: 46,
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.smAll,
             border: selected ? null : Border.all(color: AppColors.inkBorderFainter),
           ),
           child: Column(
@@ -151,7 +152,7 @@ class _DateChip extends StatelessWidget {
                 style: AppText.manrope(
                   size: 10,
                   weight: FontWeight.w700,
-                  color: selected ? Colors.white.withOpacity(0.7) : AppColors.inkAlpha(0.45),
+                  color: selected ? Colors.white.withValues(alpha: 0.7) : AppColors.inkAlpha(0.45),
                 ),
               ),
               const SizedBox(height: 3),

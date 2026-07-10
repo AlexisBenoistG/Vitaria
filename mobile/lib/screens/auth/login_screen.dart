@@ -1,11 +1,13 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../services/error_messages.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/responsive_form.dart';
 import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -28,10 +30,22 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       await context.read<AppState>().login(email: _email.text.trim(), password: _password.text);
-    } on DioException catch (e) {
-      setState(() => _error = e.response?.data?['message']?.toString() ?? 'Connexion impossible.');
-    } catch (_) {
-      setState(() => _error = 'Connexion impossible.');
+    } catch (e) {
+      setState(() => _error = describeError(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _submitGoogle() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await context.read<AppState>().loginWithGoogle();
+    } catch (e) {
+      setState(() => _error = describeError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -43,10 +57,11 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
-          child: Column(
+          child: ResponsiveFormWidth(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Sortir', style: AppText.manrope(size: 30, weight: FontWeight.w800)),
+              Text('Vytaria', style: AppText.manrope(size: 30, weight: FontWeight.w800)),
               const SizedBox(height: 8),
               Text(
                 'Connecte-toi pour découvrir des sorties près de chez toi.',
@@ -63,6 +78,42 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 20),
               PrimaryButton(label: 'Se connecter', onPressed: _submit, loading: _loading),
               const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: AppColors.inkBorderSoft)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('ou', style: TextStyle(color: AppColors.inkAlpha(0.5), fontSize: 13)),
+                  ),
+                  const Expanded(child: Divider(color: AppColors.inkBorderSoft)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: AppRadius.lgAll,
+                  child: InkWell(
+                    borderRadius: AppRadius.lgAll,
+                    onTap: _loading ? null : _submitGoogle,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: AppRadius.lgAll,
+                        border: Border.all(color: AppColors.inkBorderSoft),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Center(
+                        child: Text(
+                          'Continuer avec Google',
+                          style: AppText.manrope(size: 15, weight: FontWeight.w700, color: AppColors.ink),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               Center(
                 child: TextButton(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SignupScreen())),
@@ -73,6 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),

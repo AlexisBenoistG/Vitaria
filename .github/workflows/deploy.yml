@@ -1,0 +1,73 @@
+name: Deploy Backend
+
+# Mapping branche -> environnement :
+#   develop -> dev | staging -> preprod | main -> prod
+# Chaque environnement doit exister dans Settings > Environments du repo,
+# avec les secrets SSH_HOST / SSH_USER / SSH_PRIVATE_KEY.
+# Voir deploy/README.md pour la mise en place complète (rien ne marche tant
+# que les serveurs et les secrets ne sont pas configurés).
+
+on:
+  push:
+    branches: [develop, staging, main]
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.set.outputs.environment }}
+      image_repo: ${{ steps.set.outputs.image_repo }}
+    steps:
+      - id: set
+        run: |
+          case "${{ github.ref_name }}" in
+            main) echo "environment=prod" >> "$GITHUB_OUTPUT" ;;
+            staging) echo "environment=preprod" >> "$GITHUB_OUTPUT" ;;
+            develop) echo "environment=dev" >> "$GITHUB_OUTPUT" ;;
+          esac
+          # ghcr.io exige un nom d'image en minuscules
+          echo "image_repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+  build-and-push:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ needs.prepare.outputs.image_repo }}/backend:${{ needs.prepare.outputs.environment }}-${{ github.sha }}
+            ghcr.io/${{ needs.prepare.outputs.image_repo }}/backend:${{ needs.prepare.outputs.environment }}-latest
+
+  deploy:
+    needs: [prepare, build-and-push]
+    runs-on: ubuntu-latest
+    environment: ${{ needs.prepare.outputs.environment }}
+    steps:
+      - name: Déploiement sur le serveur via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd /opt/vytaria
+            sed -i '/^IMAGE_TAG=/d' .env
+            echo "IMAGE_TAG=${{ needs.prepare.outputs.environment }}-latest" >> .env
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker compose pull
+            docker compose up -d
+            docker compose exec -T backend npx prisma migrate deploy

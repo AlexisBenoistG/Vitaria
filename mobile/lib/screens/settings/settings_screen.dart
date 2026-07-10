@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/notifications/app_notification.dart';
 import '../../widgets/pill_button.dart';
 import '../../widgets/toggle_switch.dart';
 import '../legal/legal_screen.dart';
@@ -69,21 +71,21 @@ class SettingsScreen extends StatelessWidget {
                         PillButton(
                           label: 'Feed',
                           selected: user.preferences.homeStyle == 'feed',
-                          onTap: () => state.updatePreferences(homeStyle: 'feed'),
+                          onTap: () => guardAction(context, () => state.updatePreferences(homeStyle: 'feed')),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                           fontSize: 12.5,
                         ),
                         PillButton(
                           label: 'Liste',
                           selected: user.preferences.homeStyle == 'liste',
-                          onTap: () => state.updatePreferences(homeStyle: 'liste'),
+                          onTap: () => guardAction(context, () => state.updatePreferences(homeStyle: 'liste')),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                           fontSize: 12.5,
                         ),
                         PillButton(
                           label: 'Bento',
                           selected: user.preferences.homeStyle == 'bento',
-                          onTap: () => state.updatePreferences(homeStyle: 'bento'),
+                          onTap: () => guardAction(context, () => state.updatePreferences(homeStyle: 'bento')),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                           fontSize: 12.5,
                         ),
@@ -103,21 +105,22 @@ class SettingsScreen extends StatelessWidget {
                     label: 'Notifications push',
                     sub: 'Nouvelles sorties recommandées près de toi',
                     value: user.notifications.notifPush,
-                    onTap: () => state.updateNotifications(notifPush: !user.notifications.notifPush),
+                    onTap: () => guardAction(context, () => state.updateNotifications(notifPush: !user.notifications.notifPush)),
                     showBorder: true,
                   ),
                   _NotifRow(
                     label: 'Rappels de sorties',
                     sub: 'Un rappel avant une sortie ajoutée à tes envies',
                     value: user.notifications.notifReminders,
-                    onTap: () => state.updateNotifications(notifReminders: !user.notifications.notifReminders),
+                    onTap: () =>
+                        guardAction(context, () => state.updateNotifications(notifReminders: !user.notifications.notifReminders)),
                     showBorder: true,
                   ),
                   _NotifRow(
                     label: 'Emails',
                     sub: 'Actus et offres par email',
                     value: user.notifications.notifEmails,
-                    onTap: () => state.updateNotifications(notifEmails: !user.notifications.notifEmails),
+                    onTap: () => guardAction(context, () => state.updateNotifications(notifEmails: !user.notifications.notifEmails)),
                     showBorder: false,
                   ),
                 ],
@@ -152,13 +155,17 @@ class SettingsScreen extends StatelessWidget {
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: () async {
-                  await context.read<AppState>().logout();
-                  if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+                  try {
+                    await context.read<AppState>().logout();
+                    if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+                  } catch (e) {
+                    if (context.mounted) context.read<AppNotifier>().reportError(e, title: 'Déconnexion impossible');
+                  }
                 },
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   side: const BorderSide(color: AppColors.inkBorderFainter),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                 ),
                 child: Text('Se déconnecter', style: AppText.manrope(size: 14.5, weight: FontWeight.w700, color: AppColors.ink)),
               ),
@@ -170,8 +177,8 @@ class SettingsScreen extends StatelessWidget {
                 onPressed: () => _confirmDelete(context),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
-                  side: const BorderSide(color: Color(0x4DD93C3C)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  side: BorderSide(color: AppColors.danger.withValues(alpha: 0.3)),
+                  shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                 ),
                 child: Text('Supprimer mon compte', style: AppText.manrope(size: 14.5, weight: FontWeight.w700, color: AppColors.danger)),
               ),
@@ -199,7 +206,7 @@ class SettingsScreen extends StatelessWidget {
                   width: 36,
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 4),
-                  decoration: BoxDecoration(color: AppColors.inkAlpha(0.2), borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(color: AppColors.inkAlpha(0.2), borderRadius: AppRadius.tinyAll),
                 ),
               ),
               const SizedBox(height: 14),
@@ -215,13 +222,20 @@ class SettingsScreen extends StatelessWidget {
                 child: FilledButton(
                   onPressed: () async {
                     Navigator.of(sheetContext).pop();
-                    await context.read<AppState>().deleteAccount();
-                    if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+                    try {
+                      await context.read<AppState>().deleteAccount();
+                      if (context.mounted) {
+                        context.read<AppNotifier>().success('Compte supprimé', message: 'Tes données ont bien été effacées.');
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      }
+                    } catch (e) {
+                      if (context.mounted) context.read<AppNotifier>().reportError(e, title: 'Suppression impossible');
+                    }
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.danger,
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                   ),
                   child: Text('Confirmer la suppression', style: AppText.manrope(size: 14.5, weight: FontWeight.w700, color: Colors.white)),
                 ),
@@ -234,7 +248,7 @@ class SettingsScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     side: const BorderSide(color: AppColors.inkBorderFainter),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                   ),
                   child: Text('Annuler', style: AppText.manrope(size: 14.5, weight: FontWeight.w700, color: AppColors.ink)),
                 ),
@@ -267,7 +281,7 @@ class _Card extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: AppColors.inkBorderFaint),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
       ),
       clipBehavior: Clip.antiAlias,
       child: child,

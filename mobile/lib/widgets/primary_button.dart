@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_theme.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -16,9 +17,9 @@ class PrimaryButton extends StatelessWidget {
       width: double.infinity,
       child: Material(
         color: enabled ? AppColors.accent : AppColors.inkAlpha(0.1),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.lgAll,
           onTap: enabled ? onPressed : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),

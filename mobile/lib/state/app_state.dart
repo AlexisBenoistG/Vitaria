@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../models/user.dart';
 import '../services/activities_service.dart';
@@ -5,10 +6,17 @@ import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/token_storage.dart';
 import '../services/user_service.dart';
+import '../widgets/notifications/app_notification.dart';
 
-enum AuthStatus { unknown, signedOut, signedIn }
+/// [bootstrapFailed] is distinct from [signedOut]: it means "we have a
+/// stored token but couldn't verify it right now" (network/server hiccup),
+/// as opposed to "there is no valid session" — so it must NOT wipe the
+/// token, and the UI should offer a retry rather than a login form.
+enum AuthStatus { unknown, signedOut, signedIn, bootstrapFailed }
 
 class AppState extends ChangeNotifier {
+  final AppNotifier notifier;
+
   late final TokenStorage tokenStorage;
   late final ApiClient apiClient;
   late final AuthService authService;
@@ -16,10 +24,10 @@ class AppState extends ChangeNotifier {
   late final ActivitiesService activitiesService;
 
   AuthStatus status = AuthStatus.unknown;
-  SortirUser? user;
+  VytariaUser? user;
   Set<String> savedIds = {};
 
-  AppState() {
+  AppState(this.notifier) {
     tokenStorage = TokenStorage();
     apiClient = ApiClient(tokenStorage);
     apiClient.onSessionExpired = _handleSessionExpired;
@@ -42,9 +50,20 @@ class AppState extends ChangeNotifier {
       user = await userService.getMe();
       await _loadSavedIds();
       status = AuthStatus.signedIn;
-    } catch (_) {
-      await tokenStorage.clear();
-      status = AuthStatus.signedOut;
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 401 || code == 403) {
+        await tokenStorage.clear();
+        status = AuthStatus.signedOut;
+      } else {
+        // Network/server hiccup — keep the stored token and let the user
+        // retry instead of forcing them to log back in.
+        status = AuthStatus.bootstrapFailed;
+        notifier.reportError(e, title: 'Connexion impossible');
+      }
+    } catch (e) {
+      status = AuthStatus.bootstrapFailed;
+      notifier.reportError(e, title: 'Connexion impossible');
     }
     notifyListeners();
   }
@@ -58,6 +77,14 @@ class AppState extends ChangeNotifier {
 
   Future<void> login({required String email, required String password}) async {
     await authService.login(email: email, password: password);
+    user = await userService.getMe();
+    await _loadSavedIds();
+    status = AuthStatus.signedIn;
+    notifyListeners();
+  }
+
+  Future<void> loginWithGoogle() async {
+    await authService.loginWithGoogle();
     user = await userService.getMe();
     await _loadSavedIds();
     status = AuthStatus.signedIn;

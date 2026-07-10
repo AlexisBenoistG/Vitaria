@@ -1,0 +1,63 @@
+# Template à copier sur CHAQUE serveur (dev / préprod / prod), dans /opt/vytaria/.
+# Ne pas mettre ce fichier dans le repo avec de vrais secrets : le vrai .env reste
+# uniquement sur le serveur (jamais commité).
+#
+# Usage sur le serveur, une seule fois à la mise en place :
+#   mkdir -p /opt/vytaria && cd /opt/vytaria
+#   # copier ce fichier + Caddyfile ici, puis créer un .env à partir de .env.example
+#   docker compose pull
+#   docker compose up -d
+#
+# Ensuite, le déploiement automatique (GitHub Actions) se contente de faire
+# `docker compose pull && docker compose up -d` + les migrations Prisma.
+#
+# Caddy fait office de reverse proxy public et obtient/renouvelle seul le
+# certificat SSL (Let's Encrypt) pour le domaine défini dans .env (DOMAIN).
+# Le backend n'est plus exposé directement : seul Caddy écoute en 80/443.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+  backend:
+    image: ghcr.io/alexisbenoistg/vytaria/backend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    env_file:
+      - ./.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/category_style.dart';
 import '../../widgets/onboarding_chrome.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/responsive_form.dart';
 import 'onboarding_location_screen.dart';
 
 class OnboardingInterestsScreen extends StatefulWidget {
@@ -25,7 +27,8 @@ class _OnboardingInterestsScreenState extends State<OnboardingInterestsScreen> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                child: Column(
+                child: ResponsiveFormWidth(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const StepDots(step: 0),
@@ -59,19 +62,20 @@ class _OnboardingInterestsScreenState extends State<OnboardingInterestsScreen> {
                       ],
                     ),
                   ],
+                  ),
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 34),
-              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.inkBorderFaint))),
-              child: PrimaryButton(
-                label: 'Continuer',
-                onPressed: _selected.isEmpty
-                    ? null
-                    : () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => OnboardingLocationScreen(interests: _selected)),
-                        ),
+            OnboardingBottomBar(
+              child: ResponsiveFormWidth(
+                child: PrimaryButton(
+                  label: 'Continuer',
+                  onPressed: _selected.isEmpty
+                      ? null
+                      : () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => OnboardingLocationScreen(interests: _selected)),
+                          ),
+                ),
               ),
             ),
           ],
@@ -92,14 +96,14 @@ class _InterestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? AppColors.ink : Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: AppRadius.xlAll,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.xlAll,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: AppRadius.xlAll,
             border: Border.all(color: selected ? AppColors.ink : AppColors.inkBorderFainter, width: 2),
           ),
           child: Column(

@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/category_style.dart';
+import '../../widgets/notifications/app_notification.dart';
 import '../../widgets/onboarding_chrome.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/responsive_form.dart';
 
 class OnboardingBudgetScreen extends StatefulWidget {
   final Set<String> interests;
@@ -33,11 +36,9 @@ class _OnboardingBudgetScreenState extends State<OnboardingBudgetScreen> {
             onboardingCompleted: true,
           );
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Une erreur est survenue, réessaie.")),
-        );
+        context.read<AppNotifier>().reportError(e, title: 'Impossible de finaliser ton profil');
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -53,7 +54,8 @@ class _OnboardingBudgetScreenState extends State<OnboardingBudgetScreen> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                child: Column(
+                child: ResponsiveFormWidth(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     BackCircleButton(onTap: () => Navigator.of(context).pop()),
@@ -80,16 +82,17 @@ class _OnboardingBudgetScreenState extends State<OnboardingBudgetScreen> {
                       ],
                     ),
                   ],
+                  ),
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 34),
-              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.inkBorderFaint))),
-              child: PrimaryButton(
-                label: 'Voir mes recommandations',
-                onPressed: _budget == null ? null : _finish,
-                loading: _loading,
+            OnboardingBottomBar(
+              child: ResponsiveFormWidth(
+                child: PrimaryButton(
+                  label: 'Voir mes recommandations',
+                  onPressed: _budget == null ? null : _finish,
+                  loading: _loading,
+                ),
               ),
             ),
           ],
@@ -110,14 +113,14 @@ class _BudgetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? AppColors.ink : Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadius.lgAll,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.lgAll,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.lgAll,
             border: Border.all(color: selected ? AppColors.ink : AppColors.inkBorderFainter, width: 2),
           ),
           child: Row(
@@ -129,7 +132,7 @@ class _BudgetRow extends StatelessWidget {
               ),
               Text(
                 budget.sub,
-                style: TextStyle(fontSize: 13.5, color: selected ? Colors.white.withOpacity(0.7) : AppColors.inkAlpha(0.5)),
+                style: TextStyle(fontSize: 13.5, color: selected ? Colors.white.withValues(alpha: 0.7) : AppColors.inkAlpha(0.5)),
               ),
             ],
           ),

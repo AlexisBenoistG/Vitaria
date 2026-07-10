@@ -1,5 +1,22 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+
+/// Sticky bottom bar wrapping an onboarding screen's primary CTA, with the
+/// prototype's top divider + padding shared across every onboarding step.
+class OnboardingBottomBar extends StatelessWidget {
+  final Widget child;
+  const OnboardingBottomBar({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 34),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.inkBorderFaint))),
+      child: child,
+    );
+  }
+}
 
 class BackCircleButton extends StatelessWidget {
   final VoidCallback onTap;
@@ -35,7 +52,7 @@ class StepDots extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: i <= step ? AppColors.ink : AppColors.inkAlpha(0.15),
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: AppRadius.tinyAll,
             ),
           ),
         );

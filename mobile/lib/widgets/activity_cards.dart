@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/activity.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_theme.dart';
 import '../theme/category_style.dart';
 import 'placeholder_pattern.dart';
@@ -16,7 +17,7 @@ class FeedActivityCard extends StatelessWidget {
     final cat = categoryStyleFor(activity.category);
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: AppRadius.cardAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -34,7 +35,7 @@ class FeedActivityCard extends StatelessWidget {
                     left: 12,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), borderRadius: BorderRadius.circular(100)),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: AppRadius.pillAll),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -87,7 +88,7 @@ class ListActivityCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.mdAll,
               child: SizedBox(
                 width: 64,
                 height: 64,
@@ -138,7 +139,7 @@ class BentoActivityCard extends StatelessWidget {
     final cat = categoryStyleFor(activity.category);
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: AppRadius.xlAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

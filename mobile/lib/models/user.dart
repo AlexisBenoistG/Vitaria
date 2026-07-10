@@ -47,14 +47,14 @@ class NotificationSettings {
   }
 }
 
-class SortirUser {
+class VytariaUser {
   final String id;
   final String email;
   final String name;
   final UserPreferences preferences;
   final NotificationSettings notifications;
 
-  const SortirUser({
+  const VytariaUser({
     required this.id,
     required this.email,
     required this.name,
@@ -62,8 +62,8 @@ class SortirUser {
     required this.notifications,
   });
 
-  factory SortirUser.fromJson(Map<String, dynamic> json) {
-    return SortirUser(
+  factory VytariaUser.fromJson(Map<String, dynamic> json) {
+    return VytariaUser(
       id: json['id'] as String,
       email: json['email'] as String,
       name: json['name'] as String,
