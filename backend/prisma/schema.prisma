@@ -1,0 +1,144 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ActivityCategory {
+  sport
+  culture
+  nature
+  evenements
+}
+
+enum BudgetTier {
+  gratuit
+  petit
+  confort
+  illimite
+}
+
+enum HomeStyle {
+  feed
+  liste
+  bento
+}
+
+enum DevicePlatform {
+  ios
+  android
+  web
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  isAdmin      Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  preferences         UserPreferences?
+  interests           UserInterest[]
+  savedActivities      SavedActivity[]
+  history              HistoryEntry[]
+  deviceTokens         DeviceToken[]
+  refreshTokens        RefreshToken[]
+
+  @@map("users")
+}
+
+model UserPreferences {
+  userId               String    @id
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city                 String    @default("Lyon")
+  radiusKm             Int       @default(5)
+  budget               BudgetTier?
+  homeStyle            HomeStyle @default(feed)
+  onboardingCompleted  Boolean   @default(false)
+  notifPush            Boolean   @default(true)
+  notifReminders       Boolean   @default(true)
+  notifEmails          Boolean   @default(false)
+  updatedAt            DateTime  @updatedAt
+
+  @@map("user_preferences")
+}
+
+model UserInterest {
+  userId   String
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category ActivityCategory
+
+  @@id([userId, category])
+  @@map("user_interests")
+}
+
+model Activity {
+  id          String           @id @default(uuid())
+  title       String
+  category    ActivityCategory
+  location    String
+  distanceKm  Decimal          @db.Decimal(5, 2)
+  price       Decimal          @db.Decimal(6, 2)
+  duration    String
+  description String
+  days        Int[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  savedBy      SavedActivity[]
+  historyOf    HistoryEntry[]
+
+  @@map("activities")
+}
+
+model SavedActivity {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, activityId])
+  @@map("saved_activities")
+}
+
+model HistoryEntry {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  visitedAt  DateTime @default(now())
+
+  @@map("history_entries")
+}
+
+model DeviceToken {
+  id        String         @id @default(uuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String         @unique
+  platform  DevicePlatform
+  createdAt DateTime       @default(now())
+
+  @@map("device_tokens")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@map("refresh_tokens")
+}
